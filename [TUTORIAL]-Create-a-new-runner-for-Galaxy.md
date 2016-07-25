@@ -1,0 +1,21 @@
+##CREATE RUNNER FOR GALAXY
+###A walk through the steps of creating a runner for Galaxy.
+
+In this tutorial, we would build the runner in a block by block fashion (like the building blocks), so we would divide the runner into components based on their function.
+
+Assuming you are familiar with setting up local install of galaxy and execution of galaxy. <br>
+To learn more about the basics, refer : https://wiki.galaxyproject.org/Admin/GetGalaxy#Install_More_Tools <br>
+To explore existing runners, refer: https://github.com/galaxyproject/galaxy/blob/dev/lib/galaxy/jobs/runner
+
+###What is required to make a runner for Galaxy?
+[galaxy.jobs.runners.\_\_init\_\_.py](https://github.com/galaxyproject/galaxy/blob/dev/lib/galaxy/jobs/runners/__init__.py) has the base runner implementation. To create a new runner, that base runner must be inherited and only certain functions need to be overridden with your logic.
+ 
+These are the following functions which need to be implemented:
+* \_\_init\_\_(app, nworkers, **kwargs) 
+* queue_job(job_wrapper) 
+* check_watched_item(job_state) 
+* stop_job(job) 
+* recover(job ,job_wrapper) 
+
+###The big picture
+The above functions are invoked at various state of a job execution in Galaxy. These functions will act as a mediator between the Galaxy framework and the external executor framework. Lets see when these functions are invoked from the diagrammatic representations. 
