@@ -1,5 +1,40 @@
 #Documentation of the GoDocker Runner
 
+<br>
+**class GodockerJobRunner: inherits AsynchronousJobRunner**
+
+|Name               |Input Params/dataType                 |Output Params/dataType              |
+|:------------------|:------------------------------------:|:----------------------------------:|
+|**Runner functions**   |                                      
+|\_\_init\_\_       |app, nworkers, **kwargs                | None           |
+|queue_job          |job_wrapper(Object of galaxy.job.JobWrapper)| None      |
+|check_watched_item |job_state(Object of galaxy.job.runners.AsynchronousJobState)| AsynchronousJobState Object (or) None |
+|stop_job           |job(Object of galaxy.model.Job)        | None           | 
+|recover            |job ,job_wrapper                       | None           |
+|**Helper functions**  |
+|create_log_file    |job_state, job_status_god              | True (or) False|
+|get_structure      |obj                                    | None           |
+|**Godocker API helper functions** |
+|login              |apikey,login,server,noCert             | auth (Godocker Object)|
+|post_task          |job_wrapper      | id(INT) (or) False |
+|get_task           |job_id(INT)      | job (or) False |
+|get_task_status    |job_id(INT)      | job (or) False |
+|delete_task        |job_id(INT)      | job (or) False |
+
+<br>
+
+**class godocker: inherits Object**
+
+|Name               |Input Params/dataType                 |Output Params/dataType              |
+|:------------------|:------------------------------------:|:----------------------------------:|
+|\_\_init\_\_       |server, login, apikey,noCert          | None                               |
+|setToken           |token                                 | None                               |
+|http_post_request  |query, data, header                   | httpresult (or) False              |
+|http_get_request   |query, header                         | httpresult (or) False              |
+|http_delete_request|query, header                         | httpresult (or) False              |
+|http_put_request   |query, data, header                   | httpresult (or) False              |
+|test_status_code   |httpresult                            | httpresult (or) False              |
+
 ##Suggested Config
 ```
 <job_conf>
