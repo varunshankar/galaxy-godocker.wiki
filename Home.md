@@ -1,6 +1,20 @@
 #GSoC project
 
-##Current Week
+##Current Week [July 25,2016 - July 31,2016]
+###Plan
+* Prepare for pull request.
+* Update the doc in wiki.
+* Work on godocker_tool enchancement.
+
+###Progress
+####Monday July 25,2016
+* [Submitted] Pull request.
+
+####Tuesday July 26,2016
+* [Submitted] Fix python issues. Checked with flake8. Project builds successful.
+
+####Wednesday July 27,2016
+* [In Progress] Update doc in wiki. 
 
 ##Past Weeks
 
