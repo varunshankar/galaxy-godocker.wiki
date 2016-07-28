@@ -15,7 +15,15 @@ These are the following functions which need to be implemented:
 * queue_job(job_wrapper) 
 * check_watched_item(job_state) 
 * stop_job(job) 
-* recover(job ,job_wrapper) 
+* recover(job, job_wrapper) 
 
 ###The big picture
-The above functions are invoked at various state of a job execution in Galaxy. These functions will act as a mediator between the Galaxy framework and the external executor framework. Lets see when these functions are invoked from the diagrammatic representations. 
+The above functions are invoked at various state of a job execution in Galaxy. These functions will act as a mediator between the Galaxy framework and the external executor framework. To know, when and how these functions are invoked, we will see about the implementation of parent class and process lifecycle of the runner. 
+
+#### Implementation of parent class (galaxy.jobs.runners.\_\_init\_\_.py) 
+
+* Class Inheritance structure
+![](https://github.com/varunshankar/galaxy-godocker/blob/master/inherit.png)
+
+* The big picture!
+[](https://github.com/varunshankar/galaxy-godocker/blob/master/runner_diag.png)
