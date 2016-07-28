@@ -27,3 +27,5 @@ The above functions are invoked at various state of a job execution in Galaxy. T
 
 * The big picture!
 ![](https://github.com/varunshankar/galaxy-godocker/blob/master/runner_diag.png)
+
+* Runner Methods in detail
