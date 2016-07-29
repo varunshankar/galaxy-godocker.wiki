@@ -17,15 +17,51 @@ These are the following functions which need to be implemented:
 * stop_job(job) 
 * recover(job, job_wrapper) 
 
-###The big picture
+## The big picture
 The above functions are invoked at various state of a job execution in Galaxy. These functions will act as a mediator between the Galaxy framework and the external executor framework. To know, when and how these functions are invoked, we will see about the implementation of parent class and process lifecycle of the runner. 
 
-#### Implementation of parent class (galaxy.jobs.runners.\_\_init\_\_.py) 
+### Implementation of parent class (galaxy.jobs.runners.\_\_init\_\_.py) 
 
-* Class Inheritance structure
+* ###Class Inheritance structure
 ![](https://github.com/varunshankar/galaxy-godocker/blob/master/inherit.png)
 
-* The big picture!
+* ###The big picture!
 ![](https://github.com/varunshankar/galaxy-godocker/blob/master/runner_diag.png)
 
-* Runner Methods in detail
+The whole process is divided into different stages for understanding purpose. <br>
+
+### Runner Methods in detail
+
+*  **\_\_init\_\_ method - STAGE 1**
+
+I/P params: app , nworkers (Number of threads specified in job_conf), **kwargs (Variable length argument) <br>
+O/P params: NA
+
+The input params are read from job_conf.xml and passed to the runner by the Galaxy framework. <br>
+More information about job_conf.xml is available [here](https://wiki.galaxyproject.org/Admin/Config/Jobs). <br>
+Configuration of where to run jobs and external runner configuration is performed in the job_conf.xml file.
+
+A Sample job_conf.xml:
+
+```
+<job_conf>
+    <plugins>
+        <plugin id="local" type="runner" load="galaxy.jobs.runners.local:LocalJobRunner" workers="4"/>
+        <plugin id="godocker" type="runner" load="galaxy.jobs.runners.godocker:GodockerJobRunner">
+            <param id="user">gosc</param>
+            <param id="key">HELLOWORLD</param>
+        </plugin>
+    </plugins>
+    <handlers>
+        <handler id="main"/>
+    </handlers>
+    <destinations default="god">
+        <destination id="local" runner="local"/>
+        <destination id="god" runner="godocker">
+            <param id="docker_cpu">1</param>
+            <param id="docker_memory">2</param>
+        </destination>
+    </destinations>
+</job_conf>
+```
+
