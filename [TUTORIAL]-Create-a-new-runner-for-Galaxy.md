@@ -32,7 +32,7 @@ The whole process is divided into different stages for understanding purpose. <b
 
 ### Runner Methods in detail
 
-###1. **\_\_init\_\_ method - STAGE 1**
+###1. \_\_init\_\_ method - STAGE 1
 
 Input params: 
 * app
@@ -102,4 +102,13 @@ self._init_monitor_thread()
 self._init_worker_threads()
 ```
 
-###2. **\_\_init\_\_ method - STAGE 2**
+###2. queue_job method - STAGE 2
+
+Input params: 
+* job_wrapper (Object of [galaxy.jobs.JobWrapper](https://github.com/galaxyproject/galaxy/blob/dev/lib/galaxy/jobs/__init__.py#L743))
+
+Output params: None
+
+galaxy.jobs.JobWrapper is a Wrapper around 'model.Job' with convenience methods for running processes and state management.
+
+
