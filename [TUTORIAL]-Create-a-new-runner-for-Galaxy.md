@@ -34,15 +34,17 @@ The whole process is divided into different stages for understanding purpose. <b
 
 *  **\_\_init\_\_ method - STAGE 1**
 
-I/P params: app , nworkers (Number of threads specified in job_conf), **kwargs (Variable length argument) <br>
+I/P params: 
+* app
+* nworkers (Number of threads specified in job_conf)
+* **kwargs (Variable length argument) <br>
 O/P params: NA
 
 The input params are read from job_conf.xml and passed to the runner by the Galaxy framework. <br>
+Configuration of where to run jobs and external runner configuration is performed in the job_conf.xml file. <br>
 More information about job_conf.xml is available [here](https://wiki.galaxyproject.org/Admin/Config/Jobs). <br>
-Configuration of where to run jobs and external runner configuration is performed in the job_conf.xml file.
 
-A Sample job_conf.xml:
-
+Have a look at the sample job_conf.xml:
 ```
 <job_conf>
     <plugins>
@@ -64,4 +66,30 @@ A Sample job_conf.xml:
     </destinations>
 </job_conf>
 ```
+The following steps are followed to manipulate the data in job_conf.xml
 
+1: Define structure of data under plugin tag (plugin tag in job_conf.xml) as a dictionary.
+```
+runner_param_specs = dict(user=dict(map=str), key=dict(map=str))
+```
+
+2: Update the dictionary structure in kwargs.
+```
+kwargs['runner_param_specs'].update(runner_param_specs)
+```
+
+3: Now call the parent constructor to assign the values.
+```
+super(GodockerJobRunner, self).__init__(app, nworkers, **kwargs)
+```
+
+4: The assigned values can be accessed in runner in the following way.
+```
+print self.runner_params["user"] 
+print self.runner_params["key"]
+```
+The output will be:
+```
+gosc
+HELLOWORLD
+```
