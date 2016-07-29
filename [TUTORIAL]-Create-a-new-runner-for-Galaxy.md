@@ -26,7 +26,7 @@ The above functions are invoked at various state of a job execution in Galaxy. T
 ![](https://github.com/varunshankar/galaxy-godocker/blob/master/inherit.png)
 
 * ###The big picture!
-[](https://github.com/varunshankar/galaxy-godocker/blob/master/runner_diag.png)
+![](https://github.com/varunshankar/galaxy-godocker/blob/master/runner_diag.png)
 
 The whole process is divided into different stages for understanding purpose. <br>
 
