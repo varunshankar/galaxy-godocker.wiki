@@ -26,19 +26,20 @@ The above functions are invoked at various state of a job execution in Galaxy. T
 ![](https://github.com/varunshankar/galaxy-godocker/blob/master/inherit.png)
 
 * ###The big picture!
-![](https://github.com/varunshankar/galaxy-godocker/blob/master/runner_diag.png)
+[](https://github.com/varunshankar/galaxy-godocker/blob/master/runner_diag.png)
 
 The whole process is divided into different stages for understanding purpose. <br>
 
 ### Runner Methods in detail
 
-*  **\_\_init\_\_ method - STAGE 1**
+###1. **\_\_init\_\_ method - STAGE 1**
 
-I/P params: 
+Input params: 
 * app
 * nworkers (Number of threads specified in job_conf)
-* **kwargs (Variable length argument) <br>
-O/P params: NA
+* **kwargs (Variable length argument)
+
+Output params: NA
 
 The input params are read from job_conf.xml and passed to the runner by the Galaxy framework. <br>
 Configuration of where to run jobs and external runner configuration is performed in the job_conf.xml file. <br>
@@ -68,22 +69,22 @@ Have a look at the sample job_conf.xml:
 ```
 The following steps are followed to manipulate the data in job_conf.xml
 
-1: Define structure of data under plugin tag (plugin tag in job_conf.xml) as a dictionary.
+A: Define structure of data under plugin tag (plugin tag in job_conf.xml) as a dictionary.
 ```
 runner_param_specs = dict(user=dict(map=str), key=dict(map=str))
 ```
 
-2: Update the dictionary structure in kwargs.
+B: Update the dictionary structure in kwargs.
 ```
 kwargs['runner_param_specs'].update(runner_param_specs)
 ```
 
-3: Now call the parent constructor to assign the values.
+C: Now call the parent constructor to assign the values.
 ```
 super(GodockerJobRunner, self).__init__(app, nworkers, **kwargs)
 ```
 
-4: The assigned values can be accessed in runner in the following way.
+D: The assigned values can be accessed in runner in the following way.
 ```
 print self.runner_params["user"] 
 print self.runner_params["key"]
@@ -93,3 +94,12 @@ The output will be:
 gosc
 HELLOWORLD
 ```
+E: Invoke the external API with the values obtained by the above method for initialization.
+
+Finally the worker threads and monitor threads are invoked for galaxy to listen for incoming tool submissions.
+```
+self._init_monitor_thread()
+self._init_worker_threads()
+```
+
+###2. **\_\_init\_\_ method - STAGE 2**
