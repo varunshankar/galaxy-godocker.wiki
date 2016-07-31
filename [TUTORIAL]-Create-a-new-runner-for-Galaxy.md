@@ -150,9 +150,15 @@ Input params:
 Output params: AsynchronousJobState object
 
 Without going into much detail, assume there is a queue to track the status of every job.
-eg: 
+eg:  
+![](https://github.com/varunshankar/galaxy-godocker/blob/master/queue.png)
+
 The galaxy framework updates status of a job by iterating through the queue. During iteration, it calls check_watched_item
 with the job. Your responsibility will be to get status of execution of job from external runner and return the updated status of the job, and also to copy output files for completed jobs.
+
+Updated result after an iteration (after invocation of check_watched_item 6 times):
+![](https://github.com/varunshankar/galaxy-godocker/blob/master/queue_b.png)
+
 
 Note: Iterating through the queue is already taken care by the framework.
 
@@ -223,8 +229,8 @@ Output params: None
 
 Functionality: Recovers jobs stuck in the queued/running state when Galaxy started.
 
-This method is called by galaxy at the time of startup.
-Jobs in Running & Queued status in galaxy are put in the monitor_queue by creating an AsynchronousJobState object.
+This method is invoked by Galaxy at the time of startup.
+Jobs in Running & Queued status in Galaxy are put in the monitor_queue by creating an AsynchronousJobState object.
 
 The following is a generic code snippet for recover method.
 ```
