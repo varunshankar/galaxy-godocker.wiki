@@ -114,11 +114,132 @@ galaxy.jobs.JobWrapper is a Wrapper around 'model.Job' with convenience methods 
 * Functioning of queue_job method.
 1. prepare_job() method is invoked to do some sanity checks that all runners' queue_job() methods are likely to want to do and also to build runner command line for that job. Initial state and configuration of the job are set and every data is associated with job_wrapper.
 
-2. Sumbit job to the external runner and return the jobid.
-Accessing jobs data (tool submitted in Galaxy webframework) is purely from job_wrapper.
-eg: job_wrapper.
-Let us look at an example, to access external runner's configuration present under destination tag of job_conf.xml.
+2. Submit job to the external runner and return the jobid. <br>
+Accessing jobs data (tool submitted in Galaxy webframework) is purely from job_wrapper. <br>
+eg: job_wrapper.get_state() -> gives state of a job (queued/running/failed/success/...)
 
+Let us look at a means of accessing external runner's configuration present under destination tag of job_conf.xml in the above example.
+
+``` 
+job_destination = job_wrapper.job_destination
+docker_cpu = int(job_destination.params["docker_cpu"])
+docker_ram = int(job_destination.params["docker_memory"])
 ```
 
+A special case:
+User Story:
+A docker based external runner is present. A default docker image for execution is set in job_conf.xml. A tool can also specify the docker image for its execution. Specification in tool is given more priority than the default specification. To achieve such a functionality. We can use the following statement:
 
+```
+docker_image = self._find_container(job_wrapper).container_id
+```
+Note: This pre-written function is only for getting the external image/container/os..
+
+3. After successful submission of job in the external runner, submit the job to Galaxy framework.
+To do that,make an object of AsynchronousJobState and put it in monitor_queue.
+```
+ajs = AsynchronousJobState(files_dir=job_wrapper.working_directory, job_wrapper=job_wrapper, job_id=job_id, job_destination=job_destination)
+self.monitor_queue.put(ajs)
+```
+
+###3. check_watched_item method - STAGE 3
+
+Input params: 
+* job_state (Object of [galaxy.jobs.runners.AsynchronousJobState](https://github.com/galaxyproject/galaxy/blob/dev/lib/galaxy/jobs/runners/__init__.py#L400))
+
+Output params: AsynchronousJobState object
+
+Without going into much detail, assume there is a queue to track the status of every job.
+eg: 
+The galaxy framework updates status of a job by iterating through the queue. During iteration, it calls check_watched_item
+with the job. Your responsibility will be to get status of execution of job from external runner and return the updated status of the job, and also to copy output files for completed jobs.
+
+Note: Iterating through the queue is already taken care by the framework.
+
+To  inform galaxy about the status of the job:
+* Get the job status from external runner using the job_id
+* Check if the job is queued/running/completed.. etc. A general structure is provided below.
+* Call self.mark_as_finished(job_state), if the job has been successfully executed.
+* Call self.mark_as_failed(job_state), if the job has failed during execution.
+* To change state of a job, change job_state.running and job_state.job_wrapper.change_state()
+
+```
+def check_watched_item(self, job_state):
+        !job_status = get_task_from_external_runner(job_state.job_id)
+        if job_status == "over_with_success":
+            job_state.running = False
+            job_state.job_wrapper.change_state(model.Job.states.OK)
+            !create_log_file()
+            self.mark_as_finished(job_state)
+            return None
+
+        elif job_status == "running":
+            job_state.running = True
+            job_state.job_wrapper.change_state(model.Job.states.RUNNING)
+            return job_state
+
+        elif job_status == "pending":
+            return job_state
+
+        elif job_status == "over_with_error":
+            job_state.running = False
+            job_state.job_wrapper.change_state(model.Job.states.ERROR)
+            !create_log_file()
+            self.mark_as_failed(job_state)
+            return None
+```
+Note:
+* Functions prefixed with ! are user-defined functions.
+* Return value is job_state for running,pending jobs and None for rest of the states of jobs.
+
+create_log_files() are nothing but copying the files (error_file, output_file, exit_code_file) from external runner's directory to working directory of Galaxy. 
+
+Source of the files are from the output directory of your external runner.
+Destination of the files will be:
+* output file -> job_state.output_file
+* error file -> job_state.error_file
+* exit code file -> job_state.exit_code_file
+
+###4. stop_job method - STAGE 4
+Input params: job (Object of [galaxy]())
+
+Output params: None
+
+Functionality: Attempts to delete a dispatched executing Job in external runner.
+
+When an user requests to stop the execution of job in Galaxy framework, a call is made to the external runner to stop the job execution. 
+
+The job_id of the job to be deleted is accessed by 
+```  
+job.id
+```
+
+###5. recover method - STAGE 5
+Input params: 
+* job (Object of [galaxy]())
+* job_wrapper (Object of [galaxy.jobs.JobWrapper](https://github.com/galaxyproject/galaxy/blob/dev/lib/galaxy/jobs/__init__.py#L743))
+
+Output params: None
+
+Functionality: Recovers jobs stuck in the queued/running state when Galaxy started.
+
+This method is called by galaxy at the time of startup.
+Jobs in Running & Queued status in galaxy are put in the monitor_queue by creating an AsynchronousJobState object.
+
+The following is a generic code snippet for recover method.
+```
+ajs = AsynchronousJobState(files_dir=job_wrapper.working_directory, job_wrapper=job_wrapper)
+ajs.job_id = str(job_wrapper.job_id)
+ajs.job_destination = job_wrapper.job_destination
+job_wrapper.command_line = job.command_line
+ajs.job_wrapper = job_wrapper
+if job.state == model.Job.states.RUNNING:
+    ajs.old_state = 'R'
+    ajs.running = True
+    self.monitor_queue.put(ajs)
+
+elif job.state == model.Job.states.QUEUED:
+    ajs.old_state = 'Q'
+    ajs.running = False
+    self.monitor_queue.put(ajs)
+```
