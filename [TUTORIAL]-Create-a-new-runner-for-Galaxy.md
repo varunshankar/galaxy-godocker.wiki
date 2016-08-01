@@ -111,7 +111,7 @@ Output params: None
 
 galaxy.jobs.JobWrapper is a Wrapper around 'model.Job' with convenience methods for running processes and state management.
 
-* Functioning of queue_job method.
+* Functioning of queue_job method. <br>
 1. prepare_job() method is invoked to do some sanity checks that all runners' queue_job() methods are likely to want to do and also to build runner command line for that job. Initial state and configuration of the job are set and every data is associated with **job_wrapper**.
 
 2. Submit job to the external runner and return the jobid. <br>
