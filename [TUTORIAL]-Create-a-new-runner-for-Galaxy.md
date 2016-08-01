@@ -112,7 +112,7 @@ Output params: None
 galaxy.jobs.JobWrapper is a Wrapper around 'model.Job' with convenience methods for running processes and state management.
 
 * Functioning of queue_job method.
-1. prepare_job() method is invoked to do some sanity checks that all runners' queue_job() methods are likely to want to do and also to build runner command line for that job. Initial state and configuration of the job are set and every data is associated with job_wrapper.
+1. prepare_job() method is invoked to do some sanity checks that all runners' queue_job() methods are likely to want to do and also to build runner command line for that job. Initial state and configuration of the job are set and every data is associated with **job_wrapper**.
 
 2. Submit job to the external runner and return the jobid. <br>
 Accessing jobs data (tool submitted in Galaxy webframework) is purely from job_wrapper. <br>
@@ -126,8 +126,8 @@ docker_cpu = int(job_destination.params["docker_cpu"])
 docker_ram = int(job_destination.params["docker_memory"])
 ```
 
-A special case:
-User Story:
+A special case: <br>
+User Story: <br>
 A docker based external runner is present. A default docker image for execution is set in job_conf.xml. A tool can also specify the docker image for its execution. Specification in tool is given more priority than the default specification. To achieve such a functionality. We can use the following statement:
 
 ```
