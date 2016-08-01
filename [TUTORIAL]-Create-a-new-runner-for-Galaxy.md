@@ -112,9 +112,9 @@ Output params: None
 galaxy.jobs.JobWrapper is a Wrapper around 'model.Job' with convenience methods for running processes and state management.
 
 * Functioning of queue_job method. <br>
-1. prepare_job() method is invoked to do some sanity checks that all runners' queue_job() methods are likely to want to do and also to build runner command line for that job. Initial state and configuration of the job are set and every data is associated with **job_wrapper**.
+A. prepare_job() method is invoked to do some sanity checks that all runners' queue_job() methods are likely to want to do and also to build runner command line for that job. Initial state and configuration of the job are set and every data is associated with **job_wrapper**.
 
-2. Submit job to the external runner and return the jobid. <br>
+B. Submit job to the external runner and return the jobid. <br>
 Accessing jobs data (tool submitted in Galaxy webframework) is purely from job_wrapper. <br>
 eg: job_wrapper.get_state() -> gives state of a job (queued/running/failed/success/...)
 
@@ -135,7 +135,7 @@ docker_image = self._find_container(job_wrapper).container_id
 ```
 Note: This pre-written function is only for getting the external image/container/os..
 
-3. After successful submission of job in the external runner, submit the job to Galaxy framework.
+C. After successful submission of job in the external runner, submit the job to Galaxy framework.
 To do that,make an object of AsynchronousJobState and put it in monitor_queue.
 ```
 ajs = AsynchronousJobState(files_dir=job_wrapper.working_directory, job_wrapper=job_wrapper, job_id=job_id, job_destination=job_destination)
