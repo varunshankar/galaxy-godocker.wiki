@@ -207,7 +207,7 @@ Destination of the files will be:
 * exit code file -> job_state.exit_code_file
 
 ###4. stop_job method - STAGE 4
-Input params: job (Object of [[galaxy.model.Job](https://github.com/galaxyproject/galaxy/blob/dev/lib/galaxy/model/__init__.py#L344))
+Input params: job (Object of [galaxy.model.Job](https://github.com/galaxyproject/galaxy/blob/dev/lib/galaxy/model/__init__.py#L344))
 
 Output params: None
 
